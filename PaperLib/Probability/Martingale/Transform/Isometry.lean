@@ -695,7 +695,7 @@ theorem exists_anticipating_not_martingale_martingaleTransform :
       | true => simp
     rw [hpre, MeasurableSpace.measurableSet_bot_iff] at hset
     rcases hset with h_empty | h_univ
-    · exact Set.singleton_ne_empty true h_empty
+    · exact (Set.singleton_nonempty true).ne_empty h_empty
     · exact Bool.false_ne_true (Set.mem_singleton_iff.mp (h_univ.symm ▸ Set.mem_univ false))
   · intro hmg
     have heq := hmg.setIntegral_eq (Nat.zero_le 1) (s := Set.univ) MeasurableSet.univ

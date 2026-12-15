@@ -129,7 +129,7 @@ theorem lintegral_toENNReal_le_mul_tsum_measure_ge_mul {Ω : Type*} [MeasurableS
       (m : ℝ≥0∞) * ∑' k : ℕ, μ {ω | ((k * m : ℕ) : WithTop ℕ) ≤ τ ω} := by
   rw [lintegral_toENNReal_eq_tsum_measure_ge_succ μ hτ]
   let e : ℕ × Fin m ≃ ℕ :=
-    { toFun := fun p ↦ p.1 * m + p.2.1
+    { toFun := fun p ↦ p.1 * m + p.2.val
       invFun := fun n ↦ (n / m, ⟨n % m, Nat.mod_lt n hm⟩)
       left_inv := fun ⟨k, r, hr⟩ ↦ by
         have hmul : k * m + r = r + m * k := by rw [Nat.mul_comm, Nat.add_comm]
@@ -145,7 +145,7 @@ theorem lintegral_toENNReal_le_mul_tsum_measure_ge_mul {Ω : Type*} [MeasurableS
       ≤ ∑ _r : Fin m, μ {ω | ((k * m : ℕ) : WithTop ℕ) ≤ τ ω} :=
         Finset.sum_le_sum fun r _ ↦ measure_mono fun ω hω ↦ by
           have hle : k * m ≤ e (k, r) + 1 :=
-            (Nat.le_add_right (k * m) r.1).trans (Nat.le_succ _)
+            (Nat.le_add_right (k * m) r.val).trans (Nat.le_succ _)
           exact le_trans (WithTop.coe_le_coe.mpr hle) hω
     _ = (m : ℝ≥0∞) * μ {ω | ((k * m : ℕ) : WithTop ℕ) ≤ τ ω} := by simp
 

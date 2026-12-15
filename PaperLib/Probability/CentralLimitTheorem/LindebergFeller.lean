@@ -918,7 +918,7 @@ theorem tendstoInDistribution_sum_mul_of_identDistrib {Ω₀ : Type*} {mΩ₀ : 
       (.of_integral_ne_zero (by rw [h1]; exact one_ne_zero))
   refine (isLindebergArray_mul_of_identDistrib hX0 hident hc_sq hc_max).tendstoInDistribution_sum
     (fun n ↦ (hindep.restrict (Finset.range (k n))).comp
-      (fun j x ↦ c n j.1 * x) (fun _ ↦ by fun_prop))
+      (fun j x ↦ c n j.val * x) (fun _ ↦ by fun_prop))
     (fun n j _ ↦ by rw [integral_const_mul, (hident j).integral_eq, h0, mul_zero])
     (hc_sq.congr fun n ↦ Finset.sum_congr rfl fun j _ ↦ ?_) hZ
   have hid_sq : IdentDistrib (fun ω ↦ X j ω ^ 2) (fun ω ↦ X 0 ω ^ 2) P₀ P₀ :=

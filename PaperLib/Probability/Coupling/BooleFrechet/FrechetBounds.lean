@@ -261,17 +261,17 @@ private lemma exists_modular_union_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
       linarith
     let n := Fintype.card ι
     let e := (Fintype.equivFin ι).symm
-    let pref : ℕ → ℝ := fun k ↦ ∑ j : Fin n, if j.1 < k then l (e j) else 0
+    let pref : ℕ → ℝ := fun k ↦ ∑ j : Fin n, if j.val < k then l (e j) else 0
     have hpref_zero : pref 0 = 0 := by simp [pref]
     have hpref_succ : ∀ k (hk : k < n), pref (k + 1) = pref k + l (e ⟨k, hk⟩) := fun k hk ↦ by
-      have hdiff : ∀ j : Fin n, (if j.1 < k + 1 then l (e j) else 0) =
-          (if j.1 < k then l (e j) else 0) + (if j = ⟨k, hk⟩ then l (e j) else 0) := fun j ↦ by
+      have hdiff : ∀ j : Fin n, (if j.val < k + 1 then l (e j) else 0) =
+          (if j.val < k then l (e j) else 0) + (if j = ⟨k, hk⟩ then l (e j) else 0) := fun j ↦ by
         by_cases hj : j = ⟨k, hk⟩
         · subst hj; simp
-        · have hne : j.1 ≠ k := fun h ↦ hj (Fin.ext h)
-          simp [hj, show (j.1 < k + 1 ↔ j.1 < k) by omega]
+        · have hne : j.val ≠ k := fun h ↦ hj (Fin.ext h)
+          simp [hj, show (j.val < k + 1 ↔ j.val < k) by omega]
       calc pref (k + 1)
-          = ∑ j : Fin n, ((if j.1 < k then l (e j) else 0) +
+          = ∑ j : Fin n, ((if j.val < k then l (e j) else 0) +
               (if j = ⟨k, hk⟩ then l (e j) else 0)) :=
             Finset.sum_congr rfl fun j _ ↦ hdiff j
         _ = pref k + ∑ j : Fin n, if j = ⟨k, hk⟩ then l (e j) else 0 := Finset.sum_add_distrib
@@ -286,11 +286,11 @@ private lemma exists_modular_union_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
       rw [smul_apply, smul_eq_mul, Measure.restrict_apply_univ, Real.volume_Ico, sub_zero]
       exact ENNReal.inv_mul_cancel (by positivity) ENNReal.ofReal_ne_top⟩
     let a : ι → ℝ := fun i ↦
-      let k := (Fintype.equivFin ι i).1
+      let k := (Fintype.equivFin ι i).val
       pref k - t * (⌊pref k / t⌋ : ℝ)
     have ha_bounds : ∀ i, 0 ≤ a i ∧ a i < t := fun i ↦ by
       dsimp [a]
-      set x := pref (Fintype.equivFin ι i).1
+      set x := pref (Fintype.equivFin ι i).val
       have h1 : (⌊x / t⌋ : ℝ) ≤ x / t := Int.floor_le (x / t)
       have h2 : x / t < (⌊x / t⌋ : ℝ) + 1 := Int.lt_floor_add_one (x / t)
       rw [le_div_iff₀ htpos] at h1; rw [div_lt_iff₀ htpos] at h2

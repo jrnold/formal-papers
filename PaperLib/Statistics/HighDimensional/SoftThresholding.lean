@@ -809,7 +809,7 @@ theorem exists_rademacher_fin_two_sequence_shrinkage_witness :
           calc
             (5 / 3 : ℝ) ^ 3 < (Real.exp (2 / 3)) ^ 3 :=
               pow_lt_pow_left₀ (by linarith) (by norm_num) (by norm_num)
-            _ = Real.exp 2 := by rw [← Real.exp_nat_mul]; norm_num
+            _ = Real.exp 2 := by rw [← Real.exp_natCast_mul]; norm_num
         norm_num at hcube
         linarith
       exact (Real.log_lt_iff_lt_exp (by norm_num)).mpr hexp

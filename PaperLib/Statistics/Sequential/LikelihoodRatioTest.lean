@@ -516,12 +516,12 @@ private lemma block_tail_le_pow (hZ : ∀ k, Measurable (Z k)) (hindep : iIndepF
     let T : Finset ℕ := Finset.Ico (m * K₀) (m * K₀ + K₀)
     have hST : Disjoint S T := Finset.disjoint_left.mpr fun _ hkS hkT ↦
       (not_le_of_gt (Finset.mem_range.mp hkS)) (Finset.mem_Ico.mp hkT).1
-    let g₁ : (S → ℝ) → (Fin m → ℝ) := fun u j ↦ ∑ k : Fin K₀, u ⟨j.1 * K₀ + k.1,
-      Finset.mem_range.mpr ((Nat.add_lt_add_left k.2 _).trans_le
-        ((by ring : j.1 * K₀ + K₀ = (j.1 + 1) * K₀).le.trans
-          (Nat.mul_le_mul_right K₀ (Nat.succ_le_of_lt j.2))))⟩
-    let g₂ : (T → ℝ) → ℝ := fun v ↦ ∑ k : Fin K₀, v ⟨m * K₀ + k.1,
-      Finset.mem_Ico.mpr ⟨Nat.le_add_right _ _, Nat.add_lt_add_left k.2 _⟩⟩
+    let g₁ : (S → ℝ) → (Fin m → ℝ) := fun u j ↦ ∑ k : Fin K₀, u ⟨j.val * K₀ + k.val,
+      Finset.mem_range.mpr ((Nat.add_lt_add_left k.isLt _).trans_le
+        ((by ring : j.val * K₀ + K₀ = (j.val + 1) * K₀).le.trans
+          (Nat.mul_le_mul_right K₀ (Nat.succ_le_of_lt j.isLt))))⟩
+    let g₂ : (T → ℝ) → ℝ := fun v ↦ ∑ k : Fin K₀, v ⟨m * K₀ + k.val,
+      Finset.mem_Ico.mpr ⟨Nat.le_add_right _ _, Nat.add_lt_add_left k.isLt _⟩⟩
     have hg₁ : Measurable g₁ := measurable_pi_iff.mpr fun _ ↦
       Finset.measurable_sum Finset.univ fun _ _ ↦ measurable_pi_apply _
     have hg₂ : Measurable g₂ := Finset.measurable_sum Finset.univ fun _ _ ↦ measurable_pi_apply _
@@ -530,8 +530,8 @@ private lemma block_tail_le_pow (hZ : ∀ k, Measurable (Z k)) (hindep : iIndepF
     have hE_eq : E = (g₁ ∘ fun ω (i : S) ↦ Z i ω) ⁻¹' A₁ := by
       ext ω; simp only [E, A₁, mem_iInter, Finset.mem_range, mem_preimage, Function.comp_apply,
         mem_Iio, mem_ofPred_eq, g₁, B]
-      exact ⟨fun h j ↦ (Fin.sum_univ_eq_sum_range (fun k ↦ Z (j.1 * K₀ + k) ω) K₀).trans_lt
-        (h j.1 j.2), fun h j hj ↦ by
+      exact ⟨fun h j ↦ (Fin.sum_univ_eq_sum_range (fun k ↦ Z (j.val * K₀ + k) ω) K₀).trans_lt
+        (h j.val j.isLt), fun h j hj ↦ by
           simpa only [Fin.sum_univ_eq_sum_range (fun k ↦ Z (j * K₀ + k) ω) K₀] using h ⟨j, hj⟩⟩
     have hF_eq : F = (g₂ ∘ fun ω (i : T) ↦ Z i ω) ⁻¹' Set.Iio c := by
       ext ω; simp only [F, mem_preimage, Function.comp_apply, mem_Iio, mem_ofPred_eq, g₂, B]
@@ -826,14 +826,14 @@ private lemma setIntegral_pi_sprtCoin (n : ℕ) (S : Set (Fin n → Bool)) :
   exact Finset.sum_congr rfl fun u _ ↦ by by_cases hu : u ∈ S <;> simp [hu, hsingle u]
 
 private lemma infinitePi_map_fin_restrict (μ : Measure Bool) [IsProbabilityMeasure μ] (n : ℕ) :
-    (Measure.infinitePi (fun _ : ℕ ↦ μ)).map (fun (ω : ℕ → Bool) (i : Fin n) ↦ ω i.1) =
+    (Measure.infinitePi (fun _ : ℕ ↦ μ)).map (fun (ω : ℕ → Bool) (i : Fin n) ↦ ω i.val) =
       Measure.pi (fun _ : Fin n ↦ μ) := by
-  have hind : iIndepFun (fun (i : Fin n) (ω : ℕ → Bool) ↦ ω i.1)
+  have hind : iIndepFun (fun (i : Fin n) (ω : ℕ → Bool) ↦ ω i.val)
       (Measure.infinitePi (fun _ : ℕ ↦ μ)) :=
     (iIndepFun_infinitePi (P := fun _ : ℕ ↦ μ) (X := fun _ b ↦ b)
       (fun _ ↦ measurable_id)).precomp Fin.val_injective
-  rw [(iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (measurable_pi_apply i.1).aemeasurable).mp hind]
-  exact congrArg Measure.pi (funext fun i ↦ Measure.infinitePi_map_eval (fun _ : ℕ ↦ μ) i.1)
+  rw [(iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (measurable_pi_apply i.val).aemeasurable).mp hind]
+  exact congrArg Measure.pi (funext fun i ↦ Measure.infinitePi_map_eval (fun _ : ℕ ↦ μ) i.val)
 private lemma infinitePi_coord_iid (μ : Measure Bool) [IsProbabilityMeasure μ]
     {φ : Bool → ℝ} (hφ : Measurable φ) :
     iIndepFun (fun k (ω : ℕ → Bool) ↦ φ (ω k)) (Measure.infinitePi (fun _ : ℕ ↦ μ)) ∧
@@ -901,9 +901,9 @@ theorem exists_nontrivial_sprt_and_stein_witness :
   have hLR : ∀ n (F : Set (ℕ → Bool)), MeasurableSet[prefixFiltration Z hZ n] F →
       ∫ ω in F, L n ω ∂P₀ = P₁.real F := by
     intro n F hF
-    let π : (ℕ → Bool) → (Fin n → Bool) := fun ω i ↦ ω i.1
+    let π : (ℕ → Bool) → (Fin n → Bool) := fun ω i ↦ ω i.val
     let g : (Fin n → Bool) → ℝ := fun u ↦ ∏ i : Fin n, if u i then (2 : ℝ) else 1 / 2
-    have hπ_meas : Measurable π := measurable_pi_iff.mpr fun i ↦ measurable_pi_apply i.1
+    have hπ_meas : Measurable π := measurable_pi_iff.mpr fun i ↦ measurable_pi_apply i.val
     have hle_comap : prefixFiltration Z hZ n ≤ MeasurableSpace.comap π inferInstance := by
       refine iSup₂_le fun k hk ↦ Measurable.comap_le ?_
       change Measurable[MeasurableSpace.comap π inferInstance]

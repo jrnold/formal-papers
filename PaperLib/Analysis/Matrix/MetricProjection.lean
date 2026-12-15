@@ -188,18 +188,18 @@ theorem stiefelMatrixSet_nonempty_iff (m n : Type*) [Fintype m] [Fintype n] [Dec
     (stiefelMatrixSet m n).Nonempty ↔ Fintype.card n ≤ Fintype.card m := by
   refine ⟨fun ⟨_, hQ⟩ ↦ hQ.card_le, fun hcard ↦ ?_⟩
   let em := Fintype.equivFin m; let en := Fintype.equivFin n
-  refine ⟨Matrix.of fun i j ↦ if (em i).1 = (en j).1 then 1 else 0,
+  refine ⟨Matrix.of fun i j ↦ if (em i).val = (en j).val then 1 else 0,
     isOrthonormalCols_iff.mpr <| Matrix.ext fun j₁ j₂ ↦ ?_⟩
   rw [Matrix.mul_apply, Matrix.one_apply]
   by_cases h12 : j₁ = j₂
-  · subst h12; let i₀ : m := em.symm ⟨(en j₁).1, lt_of_lt_of_le (en j₁).2 hcard⟩
+  · subst h12; let i₀ : m := em.symm ⟨(en j₁).val, lt_of_lt_of_le (en j₁).isLt hcard⟩
     simp only [↓reduceIte, Matrix.transpose_apply, Matrix.of_apply]
     rw [Finset.sum_eq_single i₀ (fun i _ hne ↦ by
-      have hi : (em i).1 ≠ (en j₁).1 := fun hv ↦ hne (em.injective (Fin.ext (by simp [i₀, hv])))
+      have hi : (em i).val ≠ (en j₁).val := fun hv ↦ hne (em.injective (Fin.ext (by simp [i₀, hv])))
       simp [hi]) (fun h ↦ (h (Finset.mem_univ i₀)).elim)]; simp [i₀]
-  · have hv : (en j₁).1 ≠ (en j₂).1 := fun hv ↦ h12 (en.injective (Fin.ext hv))
+  · have hv : (en j₁).val ≠ (en j₂).val := fun hv ↦ h12 (en.injective (Fin.ext hv))
     simp only [h12, ↓reduceIte, Matrix.transpose_apply, Matrix.of_apply]
-    exact Finset.sum_eq_zero fun i _ ↦ by by_cases hi : (em i).1 = (en j₁).1 <;> simp [hi, hv]
+    exact Finset.sum_eq_zero fun i _ ↦ by by_cases hi : (em i).val = (en j₁).val <;> simp [hi, hv]
 
 open scoped Matrix.Norms.Frobenius in
 /-- Under the Frobenius norm, every matrix in `Matrix.unitColNormSet` has squared norm $|n|$. -/
@@ -459,7 +459,7 @@ theorem exists_thinSVD_of_card_le {m n : Type*} [Fintype m] [Fintype n] [Decidab
   obtain ⟨w₀, hw₀⟩ := T.exists_orthonormalBasis_apply_eq_leftSingularVector
   let w := w₀.reindex (finCongr finrank_euclideanSpace)
   let emb : Fin (Fintype.card n) ↪ Fin (Fintype.card m) :=
-    ⟨fun k ↦ ⟨k.1, lt_of_lt_of_le k.2 hcard⟩, fun _ _ h ↦ Fin.ext (Fin.mk.inj h)⟩
+    ⟨fun k ↦ ⟨k.val, lt_of_lt_of_le k.isLt hcard⟩, fun _ _ h ↦ Fin.ext (Fin.mk.inj h)⟩
   let U : Matrix m (Fin (Fintype.card n)) ℝ := Matrix.of fun i k ↦ (w (emb k)).ofLp i
   let V : Matrix n (Fin (Fintype.card n)) ℝ := Matrix.of fun j k ↦ (v k).ofLp j
   have hU_orth : U.IsOrthonormalCols := isOrthonormalCols_iff.mpr <| Matrix.ext fun k₁ k₂ ↦ by
@@ -476,16 +476,16 @@ theorem exists_thinSVD_of_card_le {m n : Type*} [Fintype m] [Fintype n] [Decidab
       conj_trivial, one_mul, PiLp.single_apply] at h
     simpa [Matrix.mul_apply, Matrix.one_apply, V, mul_comm, eq_comm] using h
   have hv_eq : ∀ k : Fin (Fintype.card n),
-      v k = T.rightSingularBasis ⟨k.1, by simp [finrank_euclideanSpace]⟩ := fun k ↦ by
+      v k = T.rightSingularBasis ⟨k.val, by simp [finrank_euclideanSpace]⟩ := fun k ↦ by
     simp only [v, OrthonormalBasis.reindex_apply, finCongr_symm]
     exact congrArg T.rightSingularBasis (Fin.ext rfl)
   have hTv : ∀ k : Fin (Fintype.card n), T (v k) = σ k • w (emb k) := fun k ↦ by
-    rw [hv_eq k, T.apply_rightSingularBasis ⟨k.1, by simp [finrank_euclideanSpace]⟩]
+    rw [hv_eq k, T.apply_rightSingularBasis ⟨k.val, by simp [finrank_euclideanSpace]⟩]
     by_cases hσ0 : σ k = 0; · simp [σ, hσ0]
-    have hw_eq : w (emb k) = w₀ ⟨k.1, by simp [finrank_euclideanSpace]; omega⟩ := by
+    have hw_eq : w (emb k) = w₀ ⟨k.val, by simp [finrank_euclideanSpace]; omega⟩ := by
       simp only [w, emb, OrthonormalBasis.reindex_apply, finCongr_symm]
       exact congrArg w₀ (Fin.ext rfl)
-    rw [hw_eq, hw₀ ⟨k.1, by simp [finrank_euclideanSpace]⟩ _ rfl hσ0]; rfl
+    rw [hw_eq, hw₀ ⟨k.val, by simp [finrank_euclideanSpace]⟩ _ rfl hσ0]; rfl
   have hA : A = U * Matrix.diagonal σ * Vᵀ := by
     apply toEuclideanLin.injective; refine v.toBasis.ext fun k ↦ ?_
     simp only [OrthonormalBasis.coe_toBasis]
@@ -902,7 +902,7 @@ private lemma IsTopMagnitudeSupport.sum_sq_ge {m : Type*} [Fintype m] {τ : ℕ}
     by_cases hemp : (T \ S) = ∅
     · rw [hemp, Finset.sum_empty]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     obtain ⟨i₀, hi₀, hmax⟩ := Finset.exists_max_image (T \ S) (fun i' ↦ a i' ^ 2)
-      (Finset.nonempty_iff_ne_empty.mpr hemp)
+      (Finset.nonempty_of_ne_empty hemp)
     exact ((Finset.sum_le_card_nsmul _ _ _ hmax).trans
       (nsmul_le_nsmul_left (sq_nonneg (a i₀)) hcard_sdiff)).trans <|
       Finset.card_nsmul_le_sum (S \ T) (fun i ↦ a i ^ 2) (a i₀ ^ 2) fun i hi ↦ by

@@ -172,13 +172,13 @@ private lemma integral_inner_indicator_prefix_eq_zero {μ : Measure Ω} [IsProba
   set Ai : Set Ω := (fun ω' (j : Finset.range i) ↦ X j ω') ⁻¹' Bi
   set Ak : Set Ω := (fun ω' (j : Finset.range k) ↦ X j ω') ⁻¹' Bk
   let S : Set (Finset.range k → EuclideanSpace ℝ (Fin d)) :=
-    {x | (fun j : Finset.range i ↦ x ⟨j.1, Finset.mem_range.mpr
-      (lt_trans (Finset.mem_range.mp j.2) hik)⟩) ∈ Bi ∧ x ∈ Bk}
+    {x | (fun j : Finset.range i ↦ x ⟨j.val, Finset.mem_range.mpr
+      (lt_trans (Finset.mem_range.mp j.property) hik)⟩) ∈ Bi ∧ x ∈ Bk}
   let G : (Finset.range k → EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin d) :=
     S.indicator fun x ↦ x ⟨i, Finset.mem_range.mpr hik⟩
   have h_proj : Measurable (fun x : Finset.range k → EuclideanSpace ℝ (Fin d) ↦
-      fun j : Finset.range i ↦ x ⟨j.1, Finset.mem_range.mpr
-        (lt_trans (Finset.mem_range.mp j.2) hik)⟩) :=
+      fun j : Finset.range i ↦ x ⟨j.val, Finset.mem_range.mpr
+        (lt_trans (Finset.mem_range.mp j.property) hik)⟩) :=
     Measurable.of_eval fun _ ↦ measurable_pi_apply _
   have hG_meas : Measurable G := (measurable_pi_apply _).indicator ((hBi.preimage h_proj).inter hBk)
   let U : Ω → EuclideanSpace ℝ (Fin d) := G ∘ (fun ω' (j : Finset.range k) ↦ X j ω')

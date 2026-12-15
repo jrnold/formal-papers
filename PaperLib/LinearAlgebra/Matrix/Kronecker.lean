@@ -332,6 +332,7 @@ theorem mulVec_kronecker_bijective {A : Matrix m n R} {B : Matrix p q R}
 
 end KroneckerRank
 
+set_option linter.unusedFintypeInType false in
 /-- **Rank multiplicativity of Kronecker products.** Over any field `K`, for arbitrary row index
 types `m`, `p` and finite column index types `n`, `q`, `(A ⊗ₖ B).rank = A.rank * B.rank`. -/
 @[simp, grind =]
@@ -347,18 +348,18 @@ theorem rank_kronecker {K m n p q : Type*} [Field K] [Fintype n] [Fintype q]
     (rank_eq_card_iff_mulVec_injective LB).mp hLB_rank
   have hRA_surj : Function.Surjective RA.mulVec := by
     rw [← coe_mulVecLin, ← LinearMap.range_eq_top]; apply Submodule.eq_top_of_finrank_eq
-    rw [Module.finrank_fin_fun, ← Matrix.rank, ← rank_mul_eq_right_of_rank_eq_card LA RA hLA_rank,
-      ← hA]
+    rw [Module.finrank_fin_fun, finrank_range_mulVecLin,
+      ← rank_mul_eq_right_of_rank_eq_card LA RA hLA_rank, ← hA]
   have hRB_surj : Function.Surjective RB.mulVec := by
     rw [← coe_mulVecLin, ← LinearMap.range_eq_top]; apply Submodule.eq_top_of_finrank_eq
-    rw [Module.finrank_fin_fun, ← Matrix.rank, ← rank_mul_eq_right_of_rank_eq_card LB RB hLB_rank,
-      ← hB]
+    rw [Module.finrank_fin_fun, finrank_range_mulVecLin,
+      ← rank_mul_eq_right_of_rank_eq_card LB RB hLB_rank, ← hB]
   have hL_inj : Function.Injective (LA ⊗ₖ LB).mulVecLin :=
     mulVec_kronecker_injective hLA_inj hLB_inj
   have hR_surj : LinearMap.range (RA ⊗ₖ RB).mulVecLin = ⊤ :=
     LinearMap.range_eq_top.mpr (mulVec_kronecker_surjective hRA_surj hRB_surj)
   have hAB : A ⊗ₖ B = (LA ⊗ₖ LB) * (RA ⊗ₖ RB) := by rw [← mul_kronecker_mul, ← hA, ← hB]
-  rw [hAB, Matrix.rank, mulVecLin_mul, LinearMap.range_comp_of_range_eq_top _ hR_surj,
+  rw [hAB, ← finrank_range_mulVecLin, mulVecLin_mul, LinearMap.range_comp_of_range_eq_top _ hR_surj,
     ← (LinearEquiv.ofInjective (LA ⊗ₖ LB).mulVecLin hL_inj).finrank_eq,
     Module.finrank_fintype_fun_eq_card, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
@@ -947,7 +948,7 @@ theorem rank_kronecker_single_fin_two (K : Type*) [Field K] :
         Matrix.of fun (_ : Fin 1) j ↦ if j = 0 then 1 else 0, ?_⟩
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
-    · rw [Nat.one_le_iff_ne_zero, ne_eq, Matrix.rank, Submodule.finrank_eq_zero,
+    · rw [Nat.one_le_iff_ne_zero, ne_eq, ← finrank_range_mulVecLin, Submodule.finrank_eq_zero,
         LinearMap.range_eq_bot]
       intro h0
       have hv := congr_fun (LinearMap.congr_fun h0 (Pi.single 0 1)) 0

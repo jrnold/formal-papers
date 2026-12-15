@@ -577,8 +577,8 @@ private lemma setIntegral_tiltFactor_Ici {a b c : ℝ} (ha0 : 0 ≤ a) (hab : a 
   field_simp; ring
 
 private def gridCell {j : ℕ} (t : Fin (j + 1) → ℝ) (idx : Fin (j + 2)) : Set ℝ :=
-  if h0 : idx.1 = 0 then Iio (t ⟨0, Nat.succ_pos j⟩)
-  else if hj : idx.1 ≤ j then Ico (t ⟨idx.1 - 1, by omega⟩) (t ⟨idx.1, by omega⟩)
+  if h0 : idx.val = 0 then Iio (t ⟨0, Nat.succ_pos j⟩)
+  else if hj : idx.val ≤ j then Ico (t ⟨idx.val - 1, by omega⟩) (t ⟨idx.val, by omega⟩)
   else Ici (t ⟨j, Nat.lt_succ_self j⟩)
 
 private lemma measurableSet_gridCell {j : ℕ} (t : Fin (j + 1) → ℝ) (idx : Fin (j + 2)) :
@@ -590,19 +590,19 @@ private lemma measurableSet_gridCell {j : ℕ} (t : Fin (j + 1) → ℝ) (idx : 
 
 private lemma mem_gridCell_iff_lt {j : ℕ} {t : Fin (j + 1) → ℝ} (ht : StrictMono t)
     {x : ℝ} {idx : Fin (j + 2)} (hx : x ∈ gridCell t idx) (i : Fin (j + 1)) :
-    x < t i ↔ idx.1 ≤ i.1 := by
+    x < t i ↔ idx.val ≤ i.val := by
   dsimp only [gridCell] at hx
   split_ifs at hx with h0 hj
   · rw [h0]; simp only [Nat.zero_le, iff_true]
     exact hx.trans_le (ht.monotone (Fin.mk_le_mk.mpr (Nat.zero_le _)))
   · constructor
     · intro hlt; by_contra hnot
-      have hti := ht.monotone (show i ≤ ⟨idx.1 - 1, by omega⟩ from Fin.mk_le_mk.mpr (by omega))
+      have hti := ht.monotone (show i ≤ ⟨idx.val - 1, by omega⟩ from Fin.mk_le_mk.mpr (by omega))
       linarith [hx.1]
     · intro hle
       exact hx.2.trans_le (ht.monotone (Fin.mk_le_mk.mpr hle))
-  · have hidx : idx.1 = j + 1 := by omega
-    rw [hidx]; simp only [show ¬ (j + 1 ≤ i.1) by omega, iff_false, not_lt]
+  · have hidx : idx.val = j + 1 := by omega
+    rw [hidx]; simp only [show ¬ (j + 1 ≤ i.val) by omega, iff_false, not_lt]
     exact (ht.monotone (show i ≤ ⟨j, Nat.lt_succ_self j⟩ from Fin.mk_le_mk.mpr (by omega))).trans hx
 
 private lemma existsUnique_gridCell {j : ℕ} {t : Fin (j + 1) → ℝ} (ht : StrictMono t) (x : ℝ) :
@@ -613,32 +613,32 @@ private lemma existsUnique_gridCell {j : ℕ} {t : Fin (j + 1) → ℝ} (ht : St
     have hS : S.Nonempty := by
       obtain ⟨i, hi⟩ := hlt; exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
     let i₀ := S.min' hS
-    have hi₀_bound : i₀.1 < j + 1 := i₀.2
+    have hi₀_bound : i₀.val < j + 1 := i₀.isLt
     have hi₀_lt : x < t i₀ := (Finset.mem_filter.mp (Finset.min'_mem S hS)).2
     have hi₀_min : ∀ i : Fin (j + 1), i < i₀ → t i ≤ x := fun i hi ↦ by
       by_contra hnot; push Not at hnot
       exact not_lt_of_ge (Finset.min'_le S i (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hnot⟩)) hi
-    refine ⟨⟨i₀.1, by omega⟩, ?_, ?_⟩
+    refine ⟨⟨i₀.val, by omega⟩, ?_, ?_⟩
     · dsimp only [gridCell]
-      by_cases h0 : i₀.1 = 0
+      by_cases h0 : i₀.val = 0
       · simp only [h0, ↓reduceDIte, mem_Iio]
         have hi₀_eq : i₀ = ⟨0, Nat.succ_pos j⟩ := Fin.ext h0
         rwa [← hi₀_eq]
-      · have hj : i₀.1 ≤ j := by omega
+      · have hj : i₀.val ≤ j := by omega
         simp only [h0, hj, ↓reduceDIte, mem_Ico]
-        have hprev_lt : i₀.1 - 1 < i₀.1 := by omega
-        have hprev_b : i₀.1 - 1 < j + 1 := by omega
-        refine ⟨hi₀_min ⟨i₀.1 - 1, hprev_b⟩ (Fin.mk_lt_mk.mpr hprev_lt), ?_⟩
+        have hprev_lt : i₀.val - 1 < i₀.val := by omega
+        have hprev_b : i₀.val - 1 < j + 1 := by omega
+        refine ⟨hi₀_min ⟨i₀.val - 1, hprev_b⟩ (Fin.mk_lt_mk.mpr hprev_lt), ?_⟩
         simpa using hi₀_lt
     · intro idx hidx
       have hiff := mem_gridCell_iff_lt ht hidx
-      have hle : idx.1 ≤ i₀.1 := (hiff i₀).mp hi₀_lt
-      have hge : i₀.1 ≤ idx.1 := by
+      have hle : idx.val ≤ i₀.val := (hiff i₀).mp hi₀_lt
+      have hge : i₀.val ≤ idx.val := by
         by_contra hnot
-        have hidx_lt : idx.1 < i₀.1 := by omega
-        have hidx_b : idx.1 < j + 1 := by omega
-        have h1 := hi₀_min ⟨idx.1, hidx_b⟩ (Fin.mk_lt_mk.mpr hidx_lt)
-        have h2 := (hiff ⟨idx.1, hidx_b⟩).mpr le_rfl
+        have hidx_lt : idx.val < i₀.val := by omega
+        have hidx_b : idx.val < j + 1 := by omega
+        have h1 := hi₀_min ⟨idx.val, hidx_b⟩ (Fin.mk_lt_mk.mpr hidx_lt)
+        have h2 := (hiff ⟨idx.val, hidx_b⟩).mpr le_rfl
         linarith
       exact Fin.ext (le_antisymm hle hge)
   · push Not at hlt
@@ -647,10 +647,10 @@ private lemma existsUnique_gridCell {j : ℕ} {t : Fin (j + 1) → ℝ} (ht : St
       simp only [show ¬ (j + 1 = 0) by omega, show ¬ (j + 1 ≤ j) by omega, ↓reduceDIte, mem_Ici]
       exact hlt ⟨j, Nat.lt_succ_self j⟩
     · intro idx hidx
-      have hidx_bound : idx.1 < j + 2 := idx.2
+      have hidx_bound : idx.val < j + 2 := idx.isLt
       have hiff := mem_gridCell_iff_lt ht hidx ⟨j, Nat.lt_succ_self j⟩
-      have hnot : ¬ (idx.1 ≤ j) := fun h ↦ not_lt_of_ge (hlt ⟨j, Nat.lt_succ_self j⟩) (hiff.mpr h)
-      have hidx_eq : idx.1 = j + 1 := by omega
+      have hnot : ¬ (idx.val ≤ j) := fun h ↦ not_lt_of_ge (hlt ⟨j, Nat.lt_succ_self j⟩) (hiff.mpr h)
+      have hidx_eq : idx.val = j + 1 := by omega
       exact Fin.ext hidx_eq
 
 private lemma setIntegral_prod_tiltFactor_eq {n j : ℕ} {t : Fin (j + 1) → ℝ}
@@ -703,13 +703,13 @@ private lemma setIntegral_prod_tiltFactor_eq {n j : ℕ} {t : Fin (j + 1) → �
     exact Finset.prod_congr rfl fun r _ ↦ integral_indicator (measurableSet_gridCell t (w r))
   rw [hrewrite b, hrewrite (t ⟨j, Nat.lt_succ_self j⟩)]
   refine Finset.prod_congr rfl fun r _ ↦ ?_
-  by_cases hr : (w r).1 ≤ j
+  by_cases hr : (w r).val ≤ j
   · refine setIntegral_congr_fun (measurableSet_gridCell t (w r)) fun x hx ↦ ?_
     have hlt_j : x < t ⟨j, Nat.lt_succ_self j⟩ :=
       (mem_gridCell_iff_lt ht hx ⟨j, Nat.lt_succ_self j⟩).mpr hr
     simp [tiltFactor, hlt_j, hlt_j.trans_le hjb]
   · have hcell_eq : gridCell t (w r) = Ici (t ⟨j, Nat.lt_succ_self j⟩) := by
-      dsimp only [gridCell]; simp [show ¬ ((w r).1 = 0) by omega, hr]
+      dsimp only [gridCell]; simp [show ¬ ((w r).val = 0) by omega, hr]
     rw [hcell_eq, setIntegral_tiltFactor_Ici htj0 hjb hb1,
       setIntegral_tiltFactor_Ici htj0 le_rfl htj1]
 
@@ -788,32 +788,34 @@ theorem measureReal_sup_sub_empiricalCdf_ge_le {n : ℕ} [NeZero n] {ε : ℝ} (
       have := (div_lt_iff₀ hnR).mp (by linarith : (j : ℝ) / (n : ℝ) < 1 - ε); linarith
     have : j < Nat.ceil ((n : ℝ) * (1 - ε)) := Nat.lt_ceil.mpr hjn
     omega
-  let t : Fin (m + 1) → ℝ := fun j ↦ ε + (j.1 : ℝ) / (n : ℝ)
+  let t : Fin (m + 1) → ℝ := fun j ↦ ε + (j.val : ℝ) / (n : ℝ)
   have ht_strict : StrictMono t := fun i j hij ↦ by
     dsimp only [t]; linarith [div_lt_div_of_pos_right (Nat.cast_lt.mpr hij) hnR]
   have ht_pos : ∀ j : Fin (m + 1), 0 < t j := fun j ↦ by dsimp only [t]; positivity
   have ht_lt1 : ∀ j : Fin (m + 1), t j < 1 := fun j ↦
     (ht_strict.monotone (show j ≤ ⟨m, Nat.lt_succ_self m⟩ from
-      Fin.mk_le_mk.mpr (Nat.le_of_lt_succ j.2))).trans_lt
+      Fin.mk_le_mk.mpr (Nat.le_of_lt_succ j.isLt))).trans_lt
         (show t ⟨m, Nat.lt_succ_self m⟩ < 1 from hm_lt)
   let Nlt : (Fin n → ℝ) → ℝ → ℕ := fun u x ↦ (Finset.univ.filter fun r : Fin n ↦ u r < x).card
-  let tPre : ∀ j : Fin (m + 1), Fin (j.1 + 1) → ℝ := fun j i ↦ t ⟨i.1, by omega⟩
+  let tPre : ∀ j : Fin (m + 1), Fin (j.val + 1) → ℝ := fun j i ↦ t ⟨i.val, by omega⟩
   have htPre_strict : ∀ j : Fin (m + 1), StrictMono (tPre j) := fun j a b hab ↦
     ht_strict (Fin.mk_lt_mk.mpr hab)
-  let S : ∀ j : Fin (m + 1), Finset (Fin n → Fin (j.1 + 2)) := fun j ↦
+  let S : ∀ j : Fin (m + 1), Finset (Fin n → Fin (j.val + 2)) := fun j ↦
     Finset.univ.filter fun w ↦
-      (Finset.univ.filter fun r : Fin n ↦ (w r).1 ≤ j.1).card ≤ j.1 ∧
-        ∀ i : Fin (j.1 + 1), i.1 < j.1 →
-          i.1 < (Finset.univ.filter fun r : Fin n ↦ (w r).1 ≤ i.1).card
+      (Finset.univ.filter fun r : Fin n ↦ (w r).val ≤ j.val).card ≤ j.val ∧
+        ∀ i : Fin (j.val + 1), i.val < j.val →
+          i.val < (Finset.univ.filter fun r : Fin n ↦ (w r).val ≤ i.val).card
   let E : Fin (m + 1) → Set (Fin n → ℝ) := fun j ↦
     ⋃ w ∈ S j, Set.univ.pi (fun r : Fin n ↦ gridCell (tPre j) (w r))
   have hmem_E : ∀ (j : Fin (m + 1)) (u : Fin n → ℝ),
-      u ∈ E j ↔ Nlt u (t j) ≤ j.1 ∧ ∀ i : Fin (m + 1), i < j → i.1 < Nlt u (t i) := fun j u ↦ by
-    let w₀ : Fin n → Fin (j.1 + 2) := fun r ↦ (existsUnique_gridCell (htPre_strict j) (u r)).choose
+      u ∈ E j ↔ Nlt u (t j) ≤ j.val ∧ ∀ i : Fin (m + 1), i < j → i.val < Nlt u (t i) := fun j u ↦ by
+    let w₀ : Fin n → Fin (j.val + 2) := fun r ↦
+      (existsUnique_gridCell (htPre_strict j) (u r)).choose
     have hw₀ : ∀ r : Fin n, u r ∈ gridCell (tPre j) (w₀ r) :=
       fun r ↦ (existsUnique_gridCell (htPre_strict j) (u r)).choose_spec.1
-    have hcount : ∀ i : Fin (j.1 + 1),
-        (Finset.univ.filter fun r : Fin n ↦ (w₀ r).1 ≤ i.1).card = Nlt u (t ⟨i.1, by omega⟩) := by
+    have hcount : ∀ i : Fin (j.val + 1),
+        (Finset.univ.filter fun r : Fin n ↦ (w₀ r).val ≤ i.val).card =
+          Nlt u (t ⟨i.val, by omega⟩) := by
       intro i; dsimp only [Nlt]; congr 1; ext r
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       exact (mem_gridCell_iff_lt (htPre_strict j) (hw₀ r) i).symm
@@ -827,13 +829,13 @@ theorem measureReal_sup_sub_empiricalCdf_ge_le {n : ℕ} [NeZero n] {ε : ℝ} (
           (huw r (mem_univ r))
       subst hw_eq
       obtain ⟨h1, h2⟩ := (Finset.mem_filter.mp hwS).2
-      refine ⟨by simpa [hcount ⟨j.1, Nat.lt_succ_self j.1⟩] using h1, fun i hij ↦ ?_⟩
-      simpa [hcount ⟨i.1, by omega⟩] using h2 ⟨i.1, by omega⟩ hij
+      refine ⟨by simpa [hcount ⟨j.val, Nat.lt_succ_self j.val⟩] using h1, fun i hij ↦ ?_⟩
+      simpa [hcount ⟨i.val, by omega⟩] using h2 ⟨i.val, by omega⟩ hij
     · rintro ⟨h1, h2⟩
       simp only [E, Set.mem_iUnion]
       refine ⟨w₀, Finset.mem_filter.mpr ⟨Finset.mem_univ w₀,
-        by simpa [hcount ⟨j.1, Nat.lt_succ_self j.1⟩] using h1, fun i hi ↦ ?_⟩, fun r _ ↦ hw₀ r⟩
-      simpa [hcount i] using h2 ⟨i.1, by omega⟩ (Fin.mk_lt_mk.mpr hi)
+        by simpa [hcount ⟨j.val, Nat.lt_succ_self j.val⟩] using h1, fun i hi ↦ ?_⟩, fun r _ ↦ hw₀ r⟩
+      simpa [hcount i] using h2 ⟨i.val, by omega⟩ (Fin.mk_lt_mk.mpr hi)
   have hE_meas : ∀ j : Fin (m + 1), MeasurableSet (E j) := fun j ↦
     (S j).measurableSet_biUnion fun w _ ↦
       MeasurableSet.univ_pi fun r ↦ measurableSet_gridCell (tPre j) (w r)
@@ -895,7 +897,7 @@ theorem measureReal_sup_sub_empiricalCdf_ge_le {n : ℕ} [NeZero n] {ε : ℝ} (
       Finset.card_le_card fun r hr ↦ by
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr ⊢
         exact hr.trans_le (by dsimp only [t]; linarith)
-    let J : Finset (Fin (m + 1)) := Finset.univ.filter fun j ↦ Nlt u (t j) ≤ j.1
+    let J : Finset (Fin (m + 1)) := Finset.univ.filter fun j ↦ Nlt u (t j) ≤ j.val
     have hJ : J.Nonempty := ⟨⟨j0, Nat.lt_succ_of_le hj0_le⟩,
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, hN_j0⟩⟩
     let jMin := J.min' hJ
@@ -910,7 +912,7 @@ theorem measureReal_sup_sub_empiricalCdf_ge_le {n : ℕ} [NeZero n] {ε : ℝ} (
       (Finset.prod_nonneg fun r _ ↦ tiltFactor_nonneg (ht_lt1 j) hc0.le (u r))
   have hM_ge_exp : ∀ j : Fin (m + 1), ∀ u ∈ E j, Real.exp (2 * (n : ℝ) * ε ^ 2) ≤ M j u := by
     intro j u hu
-    have hNj : Nlt u (t j) ≤ j.1 := ((hmem_E j u).mp hu).1
+    have hNj : Nlt u (t j) ≤ j.val := ((hmem_E j u).mp hu).1
     have hprod_eq : ∏ r : Fin n, tiltFactor (t j) c (u r) =
         (1 + c / (1 - t j)) ^ (n - Nlt u (t j)) := by
       have hge_card :
@@ -926,17 +928,17 @@ theorem measureReal_sup_sub_empiricalCdf_ge_le {n : ℕ} [NeZero n] {ε : ℝ} (
     have hbase_ge1 : 1 ≤ 1 + c / (1 - t j) := by
       have : 0 < c / (1 - t j) := div_pos hc0 h1tj
       linarith
-    have hj_le_n : j.1 ≤ n := by
-      have : (j.1 : ℝ) / (n : ℝ) < 1 := by linarith [ht_lt1 j]
+    have hj_le_n : j.val ≤ n := by
+      have : (j.val : ℝ) / (n : ℝ) < 1 := by linarith [ht_lt1 j]
       exact_mod_cast ((div_lt_one hnR).mp this).le
     have hMj_ge : Real.exp ((n : ℝ) * ((1 - t j + ε) * Real.log (1 + c / (1 - t j)) -
         Real.log (1 + c))) ≤ M j u := by
       dsimp only [M]; rw [hprod_eq]
-      have h1 : (n : ℝ) * (1 - t j + ε) = ((n - j.1 : ℕ) : ℝ) := by
+      have h1 : (n : ℝ) * (1 - t j + ε) = ((n - j.val : ℕ) : ℝ) := by
         rw [Nat.cast_sub hj_le_n]; dsimp only [t]; field_simp; ring
       have hLHS : Real.exp ((n : ℝ) * ((1 - t j + ε) * Real.log (1 + c / (1 - t j)) -
-          Real.log (1 + c))) = (1 + c)⁻¹ ^ n * (1 + c / (1 - t j)) ^ (n - j.1) := by
-        rw [mul_sub, ← mul_assoc, h1, Real.exp_sub, Real.exp_nat_mul, Real.exp_nat_mul,
+          Real.log (1 + c))) = (1 + c)⁻¹ ^ n * (1 + c / (1 - t j)) ^ (n - j.val) := by
+        rw [mul_sub, ← mul_assoc, h1, Real.exp_sub, Real.exp_natCast_mul, Real.exp_natCast_mul,
           Real.exp_log (by linarith : 0 < 1 + c / (1 - t j)),
           Real.exp_log (by linarith : 0 < 1 + c), div_eq_inv_mul, inv_pow]
       rw [hLHS]
@@ -944,7 +946,7 @@ theorem measureReal_sup_sub_empiricalCdf_ge_le {n : ℕ} [NeZero n] {ε : ℝ} (
         (pow_nonneg (inv_nonneg.mpr (by linarith)) n)
     have htilt := hctilt (1 - t j) h1tj (by
       dsimp only [t]
-      have : 0 ≤ (j.1 : ℝ) / (n : ℝ) := div_nonneg (Nat.cast_nonneg _) hnR.le
+      have : 0 ≤ (j.val : ℝ) / (n : ℝ) := div_nonneg (Nat.cast_nonneg _) hnR.le
       linarith)
     exact (Real.exp_le_exp.mpr (by nlinarith)).trans hMj_ge
   let jm : Fin (m + 1) := ⟨m, Nat.lt_succ_self m⟩
@@ -957,7 +959,7 @@ theorem measureReal_sup_sub_empiricalCdf_ge_le {n : ℕ} [NeZero n] {ε : ℝ} (
   have hopt : ∀ j : Fin (m + 1), ∫ u in E j, M jm u ∂P = ∫ u in E j, M j u ∂P := fun j ↦ by
     dsimp only [M]; rw [integral_const_mul, integral_const_mul]; congr 1
     exact setIntegral_prod_tiltFactor_eq (htPre_strict j) (ht_pos ⟨0, Nat.succ_pos m⟩).le
-      (ht_strict.monotone (Fin.mk_le_mk.mpr (Nat.le_of_lt_succ j.2))) (ht_lt1 jm) (S := S j)
+      (ht_strict.monotone (Fin.mk_le_mk.mpr (Nat.le_of_lt_succ j.isLt))) (ht_lt1 jm) (S := S j)
   have hsum_le : Real.exp (2 * (n : ℝ) * ε ^ 2) * P.real (⋃ j : Fin (m + 1), E j) ≤ 1 := by
     have hunion : (⋃ j : Fin (m + 1), E j) =
         ⋃ j ∈ (Finset.univ : Finset (Fin (m + 1))), E j := by simp

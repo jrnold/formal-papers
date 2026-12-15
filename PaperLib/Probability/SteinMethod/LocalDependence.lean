@@ -179,9 +179,10 @@ theorem isLocalDependencyNeighborhood_of_iIndepFun {κ : Type*} {α : κ → Typ
     rcases Finset.mem_biUnion.mp hkT with ⟨j, hjB, hkSj⟩
     exact (Finset.mem_compl.mp hjB) (hA i j (Finset.not_disjoint_iff.mpr ⟨k, hkSi, hkSj⟩))
   let ψ : ((k : T) → α k) → ℝ := fun u ↦
-    ∑ j ∈ B.attach, g j.1 (fun k ↦ u ⟨k.1, Finset.subset_biUnion_of_mem S j.2 k.2⟩)
+    ∑ j ∈ B.attach,
+      g j.val (fun k ↦ u ⟨k.val, Finset.subset_biUnion_of_mem S j.property k.property⟩)
   have hψ_meas : Measurable ψ := Finset.measurable_sum B.attach fun j _ ↦
-    (hg j.1).comp (measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _)
+    (hg j.val).comp (measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _)
   exact ((hX_indep.indepFun_finset (S i) T hST hX_meas).comp (hg i) hψ_meas).congr
     (ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun ω ↦ Finset.sum_attach B fun j ↦ g j (fun k ↦ X k ω))
 

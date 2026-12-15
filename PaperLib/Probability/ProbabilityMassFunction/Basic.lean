@@ -233,32 +233,32 @@ lemma _root_.PMF.toPMF_toProbDist [Fintype X] (P : PMF X) :
 `{p : X → ℝ // IsProbDist p}` on a finite type $X$ and `PMF X`. -/
 noncomputable def probDistEquivPMF (X : Type*) [Fintype X] :
     {p : X → ℝ // IsProbDist p} ≃ PMF X where
-  toFun p := p.2.toPMF
+  toFun p := p.property.toPMF
   invFun P := ⟨P.toProbDist, P.isProbDist_toProbDist⟩
   left_inv p := by
     ext x
-    exact p.2.toReal_toPMF_apply x
+    exact p.property.toReal_toPMF_apply x
   right_inv P := P.toPMF_toProbDist
 
 /-- Unfolding formula for `ProbabilityTheory.probDistEquivPMF`. -/
 lemma probDistEquivPMF_def (X : Type*) [Fintype X] :
     probDistEquivPMF X =
-      { toFun := fun p ↦ p.2.toPMF
+      { toFun := fun p ↦ p.property.toPMF
         invFun := fun P ↦ ⟨P.toProbDist, P.isProbDist_toProbDist⟩
-        left_inv := fun p ↦ Subtype.ext p.2.toProbDist_toPMF
+        left_inv := fun p ↦ Subtype.ext p.property.toProbDist_toPMF
         right_inv := fun P ↦ P.toPMF_toProbDist } :=
   rfl
 
 /-- Forward evaluation of `ProbabilityTheory.probDistEquivPMF`. -/
 @[simp, grind =]
 lemma probDistEquivPMF_apply [Fintype X] (p : {p : X → ℝ // IsProbDist p}) :
-    probDistEquivPMF X p = p.2.toPMF :=
+    probDistEquivPMF X p = p.property.toPMF :=
   rfl
 
 /-- Inverse evaluation of `ProbabilityTheory.probDistEquivPMF` on the underlying function. -/
 @[simp, grind =]
 lemma probDistEquivPMF_symm_apply [Fintype X] (P : PMF X) :
-    ((probDistEquivPMF X).symm P).1 = P.toProbDist :=
+    ((probDistEquivPMF X).symm P).val = P.toProbDist :=
   rfl
 
 end GeneralCarrier

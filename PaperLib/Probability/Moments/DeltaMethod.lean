@@ -729,7 +729,7 @@ theorem prod_ne_pos_of_hasLaw_nullSingleton {Ω : Type*} {mΩ : MeasurableSpace 
     intro ω _
     exact (em (X ω = c)).symm
   rw [hne, heq, add_zero, measure_univ] at huniv
-  exact one_ne_zero (le_zero_iff.mp huniv)
+  exact one_ne_zero (nonpos_iff_eq_zero.mp huniv)
 
 /-- Strict positivity in Chebyshev's comonotone covariance inequality (strictly monotone case):
 if `X` takes values a.e. in `s`, `f, g` are both `StrictMonoOn` on `s`,
