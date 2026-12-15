@@ -398,7 +398,7 @@ private lemma rinott_nkB2_ge_one
       (ψ := fun g : Bset → ℝ ↦ ∑ b : Bset, g b)
       hφ
       (Finset.measurable_sum Finset.univ fun b _ ↦ measurable_pi_apply b)
-    have hWi_eq : (fun ω ↦ ∑ b : Bset, Xtilde b.1 ω) = Wi i := funext fun ω ↦ by
+    have hWi_eq : (fun ω ↦ ∑ b : Bset, Xtilde b.val ω) = Wi i := funext fun ω ↦ by
       simpa [Wi, Bset] using Finset.sum_attach (Finset.univ \ N i) fun b ↦ Xtilde b ω
     exact hWi_eq ▸ hcomp
   have h_eprod_Wi : ∀ i, ∫ ω, Xtilde i ω * Wi i ω ∂P = 0 := fun i ↦ by
@@ -659,7 +659,7 @@ private lemma rinott_ramp_error_bound
       (ψ := fun g : Bset → ℝ ↦ ∑ b : Bset, g b)
       hφ
       (Finset.measurable_sum Finset.univ fun b _ ↦ measurable_pi_apply b)
-    have hWi_eq : (fun ω ↦ ∑ b : Bset, Xtilde b.1 ω) = Wi i := funext fun ω ↦ by
+    have hWi_eq : (fun ω ↦ ∑ b : Bset, Xtilde b.val ω) = Wi i := funext fun ω ↦ by
       simpa [Wi, Bset] using Finset.sum_attach (Finset.univ \ N i) fun b ↦ Xtilde b ω
     exact hWi_eq ▸ hcomp
   let f : ℝ → ℝ := normalSteinSol h
